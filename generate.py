@@ -152,9 +152,6 @@ all_rows = []
 for well, seed, tm in WELLS:
     all_rows += melt_curve(well, seed, tm)
 
-# Well A2 is published from reading 3 on; its readings 1 and 2 are not in the sheet.
-all_rows = [r for r in all_rows if not (r[0] == "A2" and r[1] < 3)]
-
 with open("melt_curve_generated.csv", "w", newline="") as f:
     out = csv.writer(f)
     out.writerow(["Well Position", "Reading", "Temperature", "Fluorescence", "Derivative"])

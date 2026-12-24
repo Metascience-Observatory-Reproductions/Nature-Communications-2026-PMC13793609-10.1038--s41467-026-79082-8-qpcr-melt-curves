@@ -34,12 +34,11 @@ def obs(text):
 
 # 1. Layout
 lengths = {w: len(v) for w, v in wells.items()}
-temps = {tuple(col(v, "Temperature")[-127:]) for v in wells.values()}
-a2 = [int(r["Reading"]) for r in wells["A2"]]
+temps = {tuple(col(v, "Temperature")[-129:]) for v in wells.values()}
 obs("Layout of the melt-curve sheet")
 print(f"   {len(wells)} wells; {sum(lengths.values())} rows; {sum(1 for n in lengths.values() if n == 129)} wells have "
-      f"129 readings; A2 has {lengths['A2']} (readings {a2[0]}-{a2[-1]})")
-print(f"   distinct Temperature sequences across wells (readings 3-129): {len(temps)}")
+      f"129 readings")
+print(f"   distinct Temperature sequences across wells (readings 1-129): {len(temps)}")
 T = col(wells["A18"], "Temperature")
 print(f"   Temperature step: min {np.diff(T).min():.6f}, max {np.diff(T).max():.6f} degC; "
       f"largest |Temperature - linspace(60.1522, 94.9011, 129)| = {np.abs(T - np.linspace(60.1522, 94.9011, 129)).max():.1e}")

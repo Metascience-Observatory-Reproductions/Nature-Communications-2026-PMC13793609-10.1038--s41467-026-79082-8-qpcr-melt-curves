@@ -2,7 +2,7 @@
 
 **Summary**
 
-- The whole melt-curve sheet of the Figure 7 source data (`Figure 7.xlsx`, sheet "7A Melt Curve") is reproduced: all **30,956** Fluorescence and Derivative cells of its 120 wells equal the output of NumPy's legacy normal generator, rounded to 2 decimals as printed.
+- The whole melt-curve sheet of the Figure 7 source data (`Figure 7.xlsx`, sheet "7A Melt Curve") is reproduced: all **30,960** Fluorescence and Derivative cells of its 120 wells equal the output of NumPy's legacy normal generator, rounded to 2 decimals as printed.
 - Each well has its own seed (120 wells, 118 distinct seeds between 30 and 9961). In every well, Derivative = 55000 + 1400·z plus a Gaussian peak of height 130000 and width 1.15 °C at the well's melt temperature, and Fluorescence = 440000 − 2200 per reading + 1900·z plus a logistic step of 280000 at the same temperature. The melt temperature is the only per-well number fitted to the data; it sits near 83.2 °C in the CD36 wells and near 82.5 °C in the Actin wells of the sheet's plate map.
 - The sheet is headed "Melt Curve for Figure 7A" and carries QuantStudio instrument metadata. Fig. 7A is "RT-qPCR analysis of CD36 mRNA expression in mouse hearts subjected to I/R and indicated treatments (*n* = 5)". The paper does not say any of the source data were simulated.
 - In every well the Fluorescence rises by about 200,000 across the readings where the Derivative peaks, and the Derivative column follows +dF/dT, not −dF/dT (correlation with −dF/dT −0.96 to −0.98).
@@ -17,7 +17,7 @@ Findings discussed in this README file are presented for informational purposes 
 
 ## How to reproduce
 
-1. **Find the published values.** Open the article at [doi:10.1038/s41467-026-79082-8](https://doi.org/10.1038/s41467-026-79082-8) and download its Source Data file (`41467_2026_79082_MOESM4_ESM.zip`; also listed under the supplementary files on [Europe PMC](https://europepmc.org/article/PMC/PMC13793609)). Inside it, open `Figure 7.xlsx`, sheet `7A Melt Curve`. Row 49 holds the headers `Well`, `Well Position`, `Reading`, `Temperature`, `Fluorescence` and `Derivative`; the data are cells A50:F15527, 120 wells with one row per reading. `melt_curve.csv` in this repository is a transcription of those cells, with the sheet row of each.
+1. **Find the published values.** Open the article at [doi:10.1038/s41467-026-79082-8](https://doi.org/10.1038/s41467-026-79082-8) and download its Source Data file (`41467_2026_79082_MOESM4_ESM.zip`; also listed under the supplementary files on [Europe PMC](https://europepmc.org/article/PMC/PMC13793609)). Inside it, open `Figure 7.xlsx`, sheet `7A Melt Curve`. Row 47 holds the headers `Well`, `Well Position`, `Reading`, `Temperature`, `Fluorescence` and `Derivative`; the data are cells A48:F15527, 120 wells with one row per reading. `melt_curve.csv` in this repository is a transcription of those cells, with the sheet row of each.
 2. **Get the code.**
    ```
    git clone https://github.com/Metascience-Observatory-Reproductions/Nature-Communications-2026-PMC13793609-10.1038--s41467-026-79082-8-qpcr-melt-curves.git
@@ -34,14 +34,14 @@ Findings discussed in this README file are presented for informational purposes 
    ```
    It prints:
    ```
-   wells: 120, sheet rows: 15478
-   Derivative: 15478 of 15478 cells reproduced (rounded to 2 decimals)
-   Fluorescence: 15478 of 15478 cells reproduced (rounded to 2 decimals)
-   Temperature (no random draws): 15478 of 15478 cells equal linspace(60.1522, 94.9011, 129) to 6 decimals
+   wells: 120, sheet rows: 15480
+   Derivative: 15480 of 15480 cells reproduced (rounded to 2 decimals)
+   Fluorescence: 15480 of 15480 cells reproduced (rounded to 2 decimals)
+   Temperature (no random draws): 15480 of 15480 cells equal linspace(60.1522, 94.9011, 129) to 6 decimals
 
-   30956 of 30956 Derivative and Fluorescence cells reproduced by NumPy RandomState(seed).standard_normal.
+   30960 of 30960 Derivative and Fluorescence cells reproduced by NumPy RandomState(seed).standard_normal.
    ```
-   Success is the last line `30956 of 30956 ...` and exit status 0. It writes `compare.csv` with the published value, the generated value and their difference for every cell.
+   Success is the last line `30960 of 30960 ...` and exit status 0. It writes `compare.csv` with the published value, the generated value and their difference for every cell.
 5. **Check it by hand, without this repository's code.** Paste into Python (well A18, readings 1–5; the melt peak adds nothing measurable at these temperatures):
    ```python
    import numpy as np
@@ -103,12 +103,12 @@ WELLS = [
     ("A4", 3463, 83.21151496669899),
     ("A7", 9961, 83.19139688065201),
     ("A8", 1339, 83.200469500421),
-# first 32 of 161 lines; the full program is generate.py
+# first 32 of 158 lines; the full program is generate.py
 ```
 
-- **Draws.** Each well seeds NumPy's legacy generator once and takes 258 standard normal draws: draws 0–128 go to the Derivative column, draws 129–257 to the Fluorescence column, one per reading. Well A2 is published from reading 3, so its draws 0–1 and 129–130 do not appear.
+- **Draws.** Each well seeds NumPy's legacy generator once and takes 258 standard normal draws: draws 0–128 go to the Derivative column, draws 129–257 to the Fluorescence column, one per reading.
 - **Constants.** Every well uses the same constants: baseline 55000 and noise SD 1400 for Derivative; start 440000, slope −2200 per reading and noise SD 1900 for Fluorescence; peak height 130000 and width 1.15 °C; step height 280000 and steepness 1.7 per °C. Temperature is `linspace(60.1522, 94.9011, 129)`, printed to 6 decimals, and takes no draws.
-- **Melt temperature (Tm).** Tm is the only number fitted per well. `find_parameters.py` finds, for each well, the range of Tm at which all of the well's Derivative and Fluorescence cells (258; 254 for A2) round to the printed values. The range is 3e-10 to 3e-8 °C wide. Tm averages 83.203 °C (SD 0.056) in the 60 CD36 wells and 82.509 °C (SD 0.056) in the 60 Actin wells. How these Tm values were chosen is not explained.
+- **Melt temperature (Tm).** Tm is the only number fitted per well. `find_parameters.py` finds, for each well, the range of Tm at which all of the well's Derivative and Fluorescence cells (258) round to the printed values. The range is 3e-10 to 3e-8 °C wide. Tm averages 83.203 °C (SD 0.056) in the 60 CD36 wells and 82.509 °C (SD 0.056) in the 60 Actin wells. How these Tm values were chosen is not explained.
 - **Seeds.** `find_parameters.py` tries every seed from 0 to 99,999 against the first three Derivative readings of each well and finds exactly one per well. Two seeds are used twice: 5175 (A19 and I12) and 7282 (B3 and J17).
 - **The screen's hit.** The detector matched 90 Derivative cells of well A18 (seed 2026, draws 0–64 and 101–128). Its replay kit ("Generator details" below) fits those blocks as `a + b·z` alone and so reproduces none of them at the printed precision; with the peak term and the well's Tm, all of them reproduce (see Technical notes).
 - The paper does not say that any source data were simulated.
@@ -233,7 +233,7 @@ One generator, NumPy's legacy `RandomState` (normal draws), with 118 seeds; each
 | 6996 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | I4: 12690-12818 |
 | 7019 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | D4: 4950-5078 |
 | 7089 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | H4: 11142-11270 |
-| 7133 | NumPy `RandomState` normal | 1 | 254 | 2-128, 131-257 | A2: 50-176 |
+| 7133 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | A2: 48-176 |
 | 7210 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | H9: 11529-11657 |
 | 7211 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | C9: 3789-3917 |
 | 7215 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | J4: 14238-14366 |
@@ -261,14 +261,14 @@ One generator, NumPy's legacy `RandomState` (normal draws), with 118 seeds; each
 | 9834 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | B2: 1596-1724 |
 | 9960 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | F13: 8691-8819 |
 | 9961 | NumPy `RandomState` normal | 1 | 258 | 0-128, 129-257 | A7: 435-563 |
-| **total: 118 seeds** | | **120** | **30956** | | |
+| **total: 118 seeds** | | **120** | **30960** | | |
 
-Each well restarts its own seed at draw 0, so the two wells that share a seed (5175: A19 and I12; 7282: B3 and J17) use the same draws. Well A2 does not use draws 0–1 and 129–130 (readings 1–2 are not in the sheet). The seeds do not follow the sheet order.
+Each well restarts its own seed at draw 0, so the two wells that share a seed (5175: A19 and I12; 7282: B3 and J17) use the same draws. The seeds do not follow the sheet order.
 
 
 ## Supporting observations (`python checks.py`)
 
-1. **One layout for every well.** 119 wells have 129 readings; A2 has 127 (readings 3–129). All 120 wells share one Temperature sequence, evenly spaced by 0.271475–0.271476 °C and within 5e-7 of `linspace(60.1522, 94.9011, 129)`.
+1. **One layout for every well.** All 120 wells have 129 readings. All 120 wells share one Temperature sequence, evenly spaced by 0.271475–0.271476 °C and within 5e-7 of `linspace(60.1522, 94.9011, 129)`.
 2. **The Derivative column runs opposite to the Fluorescence column.** In every well the Fluorescence rises across the melt peak, by +200,992 to +212,211 from 5 readings before to 5 readings after the Derivative maximum (120 of 120 wells). The Derivative correlates with −dF/dT at −0.96 to −0.98 per well, so it follows +dF/dT.
 3. **The same curve shape in every well.** Away from the peak (readings 1–50 and 115–129) the Derivative averages 54,653 to 55,526 per well, with SD 1,074 to 1,703. The Derivative maximum is 182,317 to 188,317 in every well. The Fluorescence slope over readings 1–50 is −2,243 to −2,157 per reading.
 4. **The melt temperature follows the gene in the plate map.** Fitted Tm: CD36 wells 83.085–83.297 °C (mean 83.203), Actin wells 82.382–82.644 °C (mean 82.509), each SD 0.056.
@@ -283,7 +283,6 @@ The melt-curve values are not plotted in any figure of the article, so there is 
 
 - **How the 120 seeds and Tm values were chosen.** The seeds range from 30 to 9961 and two are repeated. `rngdetect screen` (version 0.6.1, default mode, 34,246 streams from 1,105 seeds) found no match for the seed list (`screen/seeds.csv`) or for the Tm values and their offsets from 83.2 / 82.5 °C (`screen/tm_rowmajor.csv`, `screen/tm_colmajor.csv`), each in sheet order and in plate-column order.
 - **The Ct values.** The same screen found no match for the Ct values in sheet "7A Ct Values", which the workbook uses to compute relative expression: Actin and CD36 in sheet order, 60 values each (`screen/ct_by_gene.csv`), and three technical-replicate columns (`screen/ct_by_tech_rep.csv`). This repository makes no claim about them.
-- **Readings 1–2 of well A2** are not in the sheet.
 
 ## Open checks
 
@@ -349,7 +348,7 @@ cover the rest of the reproduction.
 
 | file | contents |
 |---|---|
-| `melt_curve.csv` | sheet "7A Melt Curve", A50:F15527, transcribed with sheet rows |
+| `melt_curve.csv` | sheet "7A Melt Curve", A48:F15527, transcribed with sheet rows |
 | `well_parameters.csv` | per well: plate-map gene and group, seed, Tm and the Tm range that reproduces the well |
 | `ct_values.csv` | sheet "7A Ct Values", Ct values of Actin (rows 6–25) and CD36 (rows 30–49) |
 | `generate.py` | the complete generating program (writes `melt_curve_generated.csv`) |

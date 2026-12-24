@@ -1,8 +1,8 @@
 """Recover each well's seed and Tm from the published cells and check them against well_parameters.csv.
 
 1. Seed: the Derivative baseline is 55000 + 1400 * z, so (Derivative - 55000) / 1400 at the first
-   three published readings equals the first three NumPy RandomState(seed).standard_normal draws
-   (draws 2-4 for well A2, whose readings 1-2 are absent). Every seed 0-99,999 is tried.
+   three published readings equals the first three NumPy RandomState(seed).standard_normal draws.
+   Every seed 0-99,999 is tried.
 2. Tm: with the seed fixed, Tm is scanned on finer and finer grids for the value that minimises the
    largest |published - generated| over the well's Derivative and Fluorescence cells. Tm_low and
    Tm_high bound the points of a 1e-11 degC grid at which every cell is within half a rounding step
